@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { createBrowserHistory, History } from 'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/node_modules/@umijs/runtime';
+import { createBrowserHistory, History } from 'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/node_modules/@umijs/runtime';
 
 let options = {
   "basename": "/"

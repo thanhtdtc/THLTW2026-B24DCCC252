@@ -42,6 +42,18 @@
 		icon: 'OrderedListOutlined',
 		component: './TodoList',
 	},
+	{
+        path: '/bai1',
+        name: 'Bài 1',
+        icon: 'OrderedListOutlined',
+        component: './Bai1',
+    },
+    {
+        path: '/bai2',
+        name: 'Bài 2',
+        icon: 'OrderedListOutlined',
+        component: './Bai2',
+},
 
 	// DANH MUC HE THONG
 	// {
@@ -95,4 +107,5 @@
 	{
 		component: './exception/404',
 	},
+
 ];
