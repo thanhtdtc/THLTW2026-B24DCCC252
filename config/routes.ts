@@ -44,7 +44,7 @@
 	},
 	{
         path: '/bai1',
-        name: 'Bài 1',
+        name: 'Kéo búa bao',
         icon: 'OrderedListOutlined',
         component: './Bai1',
     },

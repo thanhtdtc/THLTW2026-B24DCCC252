@@ -164,7 +164,7 @@ export function getRoutes() {
       },
       {
         "path": "/bai1",
-        "name": "Bài 1",
+        "name": "Kéo búa bao",
         "icon": "OrderedListOutlined",
         "component": dynamic({ loader: () => import(/* webpackChunkName: 'p__Bai1' */'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/pages/Bai1'), loading: LoadingComponent}),
         "exact": true

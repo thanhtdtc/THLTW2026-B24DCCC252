@@ -1,128 +1,62 @@
-import React, { useState } from 'react';
-import {
-  Card,
-  InputNumber,
-  Button,
-  Typography,
-  message,
-  Space,
-  Progress,
-} from 'antd';
-import { TrophyOutlined, ReloadOutlined } from '@ant-design/icons';
+import { useState } from "react";
+import { Card, Button, Space, Table } from "antd";
 
-const { Title, Text } = Typography;
+const choices = ["Kéo", "Búa", "Bao"];
 
-const Bai1: React.FC = () => {
-  const [randomNumber, setRandomNumber] = useState<number>(
-    Math.floor(Math.random() * 100) + 1
-  );
-  const [guess, setGuess] = useState<number | null>(null);
-  const [count, setCount] = useState<number>(0);
-  const [gameOver, setGameOver] = useState<boolean>(false);
+interface Game {
+  key: number;
+  player: string;
+  computer: string;
+  result: string;
+}
 
-  const maxTurns = 10;
+export default function RockPaperScissors() {
+  const [history, setHistory] = useState<Game[]>([]);
 
-  const handleGuess = () => {
-    if (guess == null) return;
+  const getResult = (player: string, computer: string) => {
+    if (player === computer) return "Hòa";
 
-    if (count >= maxTurns - 1) {
-      message.error(`Hết lượt! Số đúng là ${randomNumber}`);
-      setGameOver(true);
-      setCount(maxTurns);
-      return;
-    }
+    if (
+      (player === "Kéo" && computer === "Bao") ||
+      (player === "Búa" && computer === "Kéo") ||
+      (player === "Bao" && computer === "Búa")
+    )
+      return "Thắng";
 
-    if (guess < randomNumber) message.warning('Bạn đoán quá thấp!');
-    else if (guess > randomNumber) message.warning('Bạn đoán quá cao!');
-    else {
-      message.success('Chúc mừng! Bạn đã đoán đúng!');
-      setGameOver(true);
-    }
-
-    setCount(count + 1);
+    return "Thua";
   };
 
-  const resetGame = () => {
-    setRandomNumber(Math.floor(Math.random() * 100) + 1);
-    setCount(0);
-    setGameOver(false);
-    setGuess(null);
+  const play = (playerChoice: string) => {
+    const computerChoice =
+      choices[Math.floor(Math.random() * choices.length)];
+
+    const result = getResult(playerChoice, computerChoice);
+
+    const newGame: Game = {
+      key: Date.now(),
+      player: playerChoice,
+      computer: computerChoice,
+      result,
+    };
+
+    setHistory([newGame, ...history]);
   };
+
+  const columns = [
+    { title: "Bạn chọn", dataIndex: "player" },
+    { title: "Máy chọn", dataIndex: "computer" },
+    { title: "Kết quả", dataIndex: "result" },
+  ];
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '80vh',
-      }}
-    >
-      <Card
-        style={{
-          width: 450,
-          borderRadius: 20,
-          boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
-        }}
-      >
-        <Title level={3} style={{ textAlign: 'center' }}>
-          Đoán Số
-        </Title>
+    <Card title="Trò chơi Oẳn Tù Tì">
+      <Space style={{ marginBottom: 20 }}>
+        <Button onClick={() => play("Kéo")}>Kéo</Button>
+        <Button onClick={() => play("Búa")}>Búa</Button>
+        <Button onClick={() => play("Bao")}>Bao</Button>
+      </Space>
 
-        <Text>
-          Đoán số từ <b>1 đến 100</b>
-        </Text>
-
-        <br />
-        <Text type="secondary">
-          Số lượt còn lại: {maxTurns - count}
-        </Text>
-
-        <Progress
-          percent={(count / maxTurns) * 100}
-          showInfo={false}
-          strokeColor="#ff4d4f"
-          style={{ marginTop: 10 }}
-        />
-
-        <Space
-          direction="vertical"
-          style={{ width: '100%', marginTop: 25 }}
-          size="large"
-        >
-          <InputNumber
-            min={1}
-            max={100}
-            value={guess ?? undefined}
-            onChange={(value) => setGuess(value ?? null)}
-            disabled={gameOver}
-            style={{ width: '100%' }}
-            size="large"
-            placeholder="Nhập số bạn đoán"
-          />
-
-          <Button
-            type="primary"
-            size="large"
-            block
-            onClick={handleGuess}
-            disabled={gameOver}
-          >
-            Đoán ngay
-          </Button>
-
-          <Button
-            icon={<ReloadOutlined />}
-            size="large"
-            block
-            onClick={resetGame}
-          >
-            Chơi lại
-          </Button>
-        </Space>
-      </Card>
-    </div>
+      <Table columns={columns} dataSource={history} pagination={false} />
+    </Card>
   );
-};
-
-export default Bai1;
+}
