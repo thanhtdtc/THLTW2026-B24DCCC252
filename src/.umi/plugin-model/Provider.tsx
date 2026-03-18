@@ -1,18 +1,18 @@
 // @ts-nocheck
 import React from 'react';
-import initialState from 'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/.umi/plugin-initial-state/models/initialState';
-import model0 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/models/danhmuc/chucvu";
-import model1 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/models/import";
-import model2 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/models/randomuser";
-import model3 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/models/thongbao/nhansu";
-import model4 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/models/thongbao/noticeicon";
-import model5 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/models/thongbao/receiver";
-import model6 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/models/thongbao/sinhvien";
-import model7 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/models/thongbao/thongbao";
-import model8 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/models/tienich/auditlog";
-import model9 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/models/tienich/caidat";
-import model10 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/models/tienich/phanhoi";
-import model11 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/src/models/todolist";
+import initialState from 'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/.umi/plugin-initial-state/models/initialState';
+import model0 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/models/danhmuc/chucvu";
+import model1 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/models/import";
+import model2 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/models/randomuser";
+import model3 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/models/thongbao/nhansu";
+import model4 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/models/thongbao/noticeicon";
+import model5 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/models/thongbao/receiver";
+import model6 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/models/thongbao/sinhvien";
+import model7 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/models/thongbao/thongbao";
+import model8 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/models/tienich/auditlog";
+import model9 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/models/tienich/caidat";
+import model10 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/models/tienich/phanhoi";
+import model11 from "C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/src/models/todolist";
 // @ts-ignore
 import Dispatcher from './helpers/dispatcher';
 // @ts-ignore

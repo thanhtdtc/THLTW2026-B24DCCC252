@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { useState, useEffect, useContext, useRef } from 'react';
 // @ts-ignore
-import isEqual from 'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/baseltw/node_modules/fast-deep-equal/index.js';
+import isEqual from 'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252/node_modules/fast-deep-equal/index.js';
 // @ts-ignore
 import { UmiContext } from './helpers/constant';
 import { Model, models } from './Provider';

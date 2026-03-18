@@ -1,4 +1,6 @@
-﻿export default [
+﻿import path from "path";
+
+export default [
 	{
 		path: '/user',
 		layout: false,
@@ -41,6 +43,24 @@
 		name: 'TodoList',
 		icon: 'OrderedListOutlined',
 		component: './TodoList',
+	},
+	{
+        path: '/bai1',
+        name: 'Kéo búa bao',
+        icon: 'OrderedListOutlined',
+        component: './Bai1',
+    },
+    {
+        path: '/bai2',
+        name: 'Bài 2',
+        icon: 'OrderedListOutlined',
+        component: './Bai2',
+    },
+	{   path: '/bai3',
+		name: 'Bài 3',
+		icon: 'OrderedListOutlined',
+		component: './Bai3',
+
 	},
 
 	// DANH MUC HE THONG
@@ -95,4 +115,5 @@
 	{
 		component: './exception/404',
 	},
+
 ];
