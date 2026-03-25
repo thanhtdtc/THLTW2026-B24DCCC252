@@ -1,408 +1,198 @@
-import React, { useState } from "react";
-import {
-  Layout,
-  Tabs,
-  Form,
-  Input,
-  Button,
-  Table,
-  Select,
-  DatePicker,
-  TimePicker,
-  message,
-  Tag,
-  Rate,
-} from "antd";
-import type { ColumnsType } from "antd/es/table";
+import React,{useState,useEffect}from"react";
+import{Layout,Tabs,Form,Input,Button,Table,Select,DatePicker,message,Popconfirm,Row,Col,Modal}from"antd";
+import dayjs from"dayjs";
+const{Content}=Layout;
+const{Option}=Select;
 
-const { Content } = Layout;
+interface Decision{id:number;soQD:string;ngayBanHanh:string;trichYeu:string;year:number;searchCount:number;}
+interface FieldConfig{id:number;label:string;name:string;type:string;}
+interface Diploma{id:number;soVaoSo:number;year:number;soHieu:string;msv:string;hoTen:string;ngaySinh:string;decisionId:number;extraFields:Record<string,any>;}
 
-// ================= TYPES =================
-interface Employee {
-  id: number;
-  name: string;
-  maxPerDay: number;
-  workStart: string;
-  workEnd: string;
+const slug=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^0-9a-z\s]/g,"").replace(/\s+/g,"_");
+
+const App:React.FC=()=>{
+const[decisionForm]=Form.useForm();
+const[fieldForm]=Form.useForm();
+const[diplomaForm]=Form.useForm();
+const[searchForm]=Form.useForm();
+const[editField,setEditField]=useState<FieldConfig|null>(null);
+
+const[decisions,setDecisions]=useState<Decision[]>([]);
+const[fields,setFields]=useState<FieldConfig[]>([]);
+const[diplomas,setDiplomas]=useState<Diploma[]>([]);
+const[searchResult,setSearchResult]=useState<Diploma[]>([]);
+const[yearCounter,setYearCounter]=useState<Record<number,number>>({});
+
+useEffect(()=>{
+const d=localStorage.getItem("data");
+if(d){
+const p=JSON.parse(d);
+setDecisions(p.decisions||[]);
+setFields(p.fields||[]);
+setDiplomas(p.diplomas||[]);
+setYearCounter(p.yearCounter||{});
+}},[]);
+
+useEffect(()=>{
+localStorage.setItem("data",JSON.stringify({decisions,fields,diplomas,yearCounter}));
+},[decisions,fields,diplomas,yearCounter]);
+
+const addDecision=(v:any)=>{
+const year=new Date().getFullYear();
+const n={id:Date.now(),soQD:v.soQD,ngayBanHanh:v.ngayBanHanh.format("YYYY-MM-DD"),trichYeu:v.trichYeu,year,searchCount:0};
+setDecisions([...decisions,n]);
+decisionForm.resetFields();
+};
+
+const deleteDecision=(id:number)=>setDecisions(decisions.filter(d=>d.id!==id));
+
+const addField=(v:any)=>{
+const name=slug(v.label)+"_"+Date.now();
+const n={id:Date.now(),label:v.label,name,type:v.type};
+setFields([...fields,n]);
+fieldForm.resetFields();
+};
+
+const updateField=(v:any)=>{
+if(editField){
+const list=fields.map(f=>f.id===editField.id?{...f,label:v.label,type:v.type}:f);
+setFields(list);
+setEditField(null);
 }
+};
 
-interface Service {
-  id: number;
-  name: string;
-  price: number;
-  duration: number;
+const deleteField=(id:number)=>setFields(fields.filter(f=>f.id!==id));
+
+const addDiploma=(v:any)=>{
+const extra:any={};
+fields.forEach(f=>{
+let val=v[f.name];
+if(dayjs.isDayjs(val))val=val.format("YYYY-MM-DD");
+extra[f.label]=val;
+});
+const year=new Date().getFullYear();
+const current=yearCounter[year]||1;
+const n={id:Date.now(),soVaoSo:current,year,soHieu:v.soHieu,msv:v.msv,hoTen:v.hoTen,ngaySinh:v.ngaySinh.format("YYYY-MM-DD"),decisionId:v.decisionId,extraFields:extra};
+setDiplomas([...diplomas,n]);
+setYearCounter({...yearCounter,[year]:current+1});
+diplomaForm.resetFields();
+};
+
+const searchDiploma=(v:any)=>{
+const{soHieu,soVaoSo,msv,hoTen,ngaySinh}=v;
+const count=[soHieu,soVaoSo,msv,hoTen,ngaySinh].filter(Boolean).length;
+if(count<2)return message.error("Nhập ít nhất 2 điều kiện");
+const r=diplomas.filter(d=>
+(!soHieu||d.soHieu.includes(soHieu))&&
+(!soVaoSo||d.soVaoSo===Number(soVaoSo))&&
+(!msv||d.msv.includes(msv))&&
+(!hoTen||d.hoTen.toLowerCase().includes(hoTen.toLowerCase()))&&
+(!ngaySinh||d.ngaySinh===ngaySinh.format("YYYY-MM-DD"))
+);
+setSearchResult(r);
+if(r.length>0){
+const decIds=[...new Set(r.map(x=>x.decisionId))];
+const list=decisions.map(d=>decIds.includes(d.id)?{...d,searchCount:d.searchCount+1}:d);
+setDecisions(list);
 }
+};
 
-interface Appointment {
-  id: number;
-  employeeId: number;
-  serviceId: number;
-  time: string;
-  status: string;
-  rating?: number;
-  feedback?: string;
-}
+const decisionColumns=[
+{title:"Số QĐ",dataIndex:"soQD"},
+{title:"Ngày",dataIndex:"ngayBanHanh"},
+{title:"Trích yếu",dataIndex:"trichYeu"},
+{title:"Năm",dataIndex:"year"},
+{title:"Lượt tra cứu",dataIndex:"searchCount"},
+{title:"Xóa",render:(_:any,r:Decision)=>(<Popconfirm title="Xóa?" onConfirm={()=>deleteDecision(r.id)}><Button danger>Xóa</Button></Popconfirm>)}
+];
 
-// ================= APP =================
-const App: React.FC = () => {
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [services, setServices] = useState<Service[]>([]);
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [filterEmp, setFilterEmp] = useState<number | null>(null);
+const fieldColumns=[
+{title:"Tên trường",dataIndex:"label"},
+{title:"Kiểu",dataIndex:"type"},
+{title:"Sửa",render:(_:any,r:FieldConfig)=>(<Button onClick={()=>{setEditField(r);fieldForm.setFieldsValue(r);}}>Sửa</Button>)},
+{title:"Xóa",render:(_:any,r:FieldConfig)=>(<Popconfirm title="Xóa?" onConfirm={()=>deleteField(r.id)}><Button danger>Xóa</Button></Popconfirm>)}
+];
 
-  // ================= EMPLOYEE =================
-  const addEmployee = (values: any) => {
-    setEmployees([
-      ...employees,
-      {
-        id: Date.now(),
-        name: values.name,
-        maxPerDay: Number(values.maxPerDay),
-        workStart: values.work[0].format("HH:mm"),
-        workEnd: values.work[1].format("HH:mm"),
-      },
-    ]);
-    message.success("Thêm nhân viên");
-  };
+const diplomaColumns=[
+{title:"Số vào sổ",dataIndex:"soVaoSo"},
+{title:"Năm",dataIndex:"year"},
+{title:"Số hiệu",dataIndex:"soHieu"},
+{title:"MSV",dataIndex:"msv"},
+{title:"Họ tên",dataIndex:"hoTen"},
+{title:"Thông tin thêm",render:(_:any,r:Diploma)=>(<div>{Object.entries(r.extraFields).map(([k,v])=>(<div key={k}>{k}:{String(v)}</div>))}</div>)}
+];
 
-  const deleteEmployee = (id: number) => {
-    setEmployees(employees.filter((e) => e.id !== id));
-  };
+return(
+<Layout style={{padding:20}}>
+<Content>
+<Tabs defaultActiveKey="3">
 
-  // ================= SERVICE =================
-  const addService = (values: any) => {
-    setServices([
-      ...services,
-      {
-        id: Date.now(),
-        name: values.name,
-        price: Number(values.price),
-        duration: Number(values.duration),
-      },
-    ]);
-    message.success("Thêm dịch vụ");
-  };
+<Tabs.TabPane tab="Quyết định" key="1">
+<Form form={decisionForm} layout="inline" onFinish={addDecision}>
+<Form.Item name="soQD" rules={[{required:true}]}><Input placeholder="Số QĐ"/></Form.Item>
+<Form.Item name="ngayBanHanh" rules={[{required:true}]}><DatePicker/></Form.Item>
+<Form.Item name="trichYeu" rules={[{required:true}]}><Input placeholder="Trích yếu"/></Form.Item>
+<Button type="primary" htmlType="submit">Thêm</Button>
+</Form>
+<Table dataSource={decisions} columns={decisionColumns} rowKey="id"/>
+</Tabs.TabPane>
 
-  const deleteService = (id: number) => {
-    setServices(services.filter((s) => s.id !== id));
-  };
+<Tabs.TabPane tab="Cấu hình biểu mẫu" key="2">
+<Form form={fieldForm} layout="inline" onFinish={editField?updateField:addField}>
+<Form.Item name="label" rules={[{required:true}]}><Input placeholder="Tên trường"/></Form.Item>
+<Form.Item name="type" rules={[{required:true}]}>
+<Select style={{width:150}}>
+<Option value="string">String</Option>
+<Option value="number">Number</Option>
+<Option value="date">Date</Option>
+</Select>
+</Form.Item>
+<Button type="primary" htmlType="submit">{editField?"Cập nhật":"Thêm"}</Button>
+</Form>
+<Table dataSource={fields} columns={fieldColumns} rowKey="id"/>
+</Tabs.TabPane>
 
-  // ================= APPOINTMENT =================
-  const addAppointment = (values: any) => {
-    const time = values.time.format("YYYY-MM-DD HH:mm");
-    const date = values.time.format("YYYY-MM-DD");
-    const hour = values.time.format("HH:mm");
+<Tabs.TabPane tab="Thông tin văn bằng" key="3">
+<Form form={diplomaForm} layout="vertical" onFinish={addDiploma}>
+<Row gutter={24}>
+<Col span={12}><Form.Item name="soHieu" label="Số hiệu" rules={[{required:true}]}><Input/></Form.Item></Col>
+<Col span={12}><Form.Item name="msv" label="MSV" rules={[{required:true}]}><Input/></Form.Item></Col>
+<Col span={12}><Form.Item name="hoTen" label="Họ tên" rules={[{required:true}]}><Input/></Form.Item></Col>
+<Col span={12}><Form.Item name="ngaySinh" label="Ngày sinh" rules={[{required:true}]}><DatePicker style={{width:"100%"}}/></Form.Item></Col>
+<Col span={12}><Form.Item name="decisionId" label="Quyết định" rules={[{required:true}]}>
+<Select>{decisions.map(d=>(<Option key={d.id} value={d.id}>{d.soQD}</Option>))}</Select>
+</Form.Item></Col>
 
-    const emp = employees.find((e) => e.id === values.employeeId);
-    if (!emp) return;
+{fields.map(f=>(
+<Col span={12} key={f.id}>
+<Form.Item name={f.name} label={f.label} rules={[{required:true}]}>
+{f.type==="date"?<DatePicker style={{width:"100%"}}/>:<Input type={f.type==="number"?"number":"text"}/>}
+</Form.Item>
+</Col>
+))}
 
-    if (hour < emp.workStart || hour > emp.workEnd) {
-      message.error("Ngoài giờ làm!");
-      return;
-    }
+</Row>
+<Button type="primary" htmlType="submit" block>Thêm văn bằng</Button>
+</Form>
+<Table dataSource={diplomas} columns={diplomaColumns} rowKey="id"/>
+</Tabs.TabPane>
 
-    const isDuplicate = appointments.some(
-      (a) => a.employeeId === values.employeeId && a.time === time
-    );
+<Tabs.TabPane tab="Tra cứu" key="4">
+<Form form={searchForm} layout="inline" onFinish={searchDiploma}>
+<Form.Item name="soHieu"><Input placeholder="Số hiệu"/></Form.Item>
+<Form.Item name="soVaoSo"><Input placeholder="Số vào sổ"/></Form.Item>
+<Form.Item name="msv"><Input placeholder="MSV"/></Form.Item>
+<Form.Item name="hoTen"><Input placeholder="Họ tên"/></Form.Item>
+<Form.Item name="ngaySinh"><DatePicker/></Form.Item>
+<Button type="primary" htmlType="submit">Tìm kiếm</Button>
+</Form>
+<Table dataSource={searchResult} columns={diplomaColumns} rowKey="id"/>
+</Tabs.TabPane>
 
-    if (isDuplicate) {
-      message.error("Trùng lịch!");
-      return;
-    }
-
-    const count = appointments.filter(
-      (a) =>
-        a.employeeId === values.employeeId &&
-        a.time.startsWith(date)
-    ).length;
-
-    if (count >= emp.maxPerDay) {
-      message.error("Đã đủ khách!");
-      return;
-    }
-
-    setAppointments([
-      ...appointments,
-      {
-        id: Date.now(),
-        employeeId: values.employeeId,
-        serviceId: values.serviceId,
-        time,
-        status: "Chờ duyệt",
-      },
-    ]);
-
-    message.success("Đặt lịch thành công");
-  };
-
-  const updateStatus = (id: number, status: string) => {
-    setAppointments((prev) =>
-      prev.map((a) =>
-        a.id === id ? { ...a, status } : a
-      )
-    );
-  };
-
-  const addRating = (id: number, rating: number) => {
-    setAppointments((prev) =>
-      prev.map((a) =>
-        a.id === id ? { ...a, rating } : a
-      )
-    );
-  };
-
-  const addFeedback = (id: number, feedback: string) => {
-    setAppointments((prev) =>
-      prev.map((a) =>
-        a.id === id ? { ...a, feedback } : a
-      )
-    );
-  };
-
-  // ================= STATS =================
-  const getAvgRating = (empId: number) => {
-    const list = appointments.filter(
-      (a) => a.employeeId === empId && a.rating
-    );
-    if (list.length === 0) return 0;
-    return (
-      list.reduce((sum, a) => sum + (a.rating || 0), 0) /
-      list.length
-    ).toFixed(1);
-  };
-
-  const totalRevenue = appointments.reduce((sum, a) => {
-    const s = services.find((x) => x.id === a.serviceId);
-    return sum + (s?.price || 0);
-  }, 0);
-
-  const revenueByEmployee = employees.map((e) => {
-    const list = appointments.filter((a) => a.employeeId === e.id);
-    const total = list.reduce((sum, a) => {
-      const s = services.find((x) => x.id === a.serviceId);
-      return sum + (s?.price || 0);
-    }, 0);
-
-    return { name: e.name, total };
-  });
-
-  const statsByDate: any = {};
-  appointments.forEach((a) => {
-    const date = a.time.split(" ")[0];
-    statsByDate[date] = (statsByDate[date] || 0) + 1;
-  });
-
-  // ================= TABLE =================
-  const employeeColumns: ColumnsType<Employee> = [
-    { title: "Tên", dataIndex: "name" },
-    { title: "Max/ngày", dataIndex: "maxPerDay" },
-    {
-      title: "Giờ làm",
-      render: (r) => `${r.workStart} - ${r.workEnd}`,
-    },
-    {
-      title: "Rating",
-      render: (r) => getAvgRating(r.id),
-    },
-    {
-      title: "Xóa",
-      render: (r) => (
-        <Button danger onClick={() => deleteEmployee(r.id)}>
-          Xóa
-        </Button>
-      ),
-    },
-  ];
-
-  const serviceColumns: ColumnsType<Service> = [
-    { title: "Tên", dataIndex: "name" },
-    { title: "Giá", dataIndex: "price" },
-    { title: "Phút", dataIndex: "duration" },
-    {
-      title: "Xóa",
-      render: (r) => (
-        <Button danger onClick={() => deleteService(r.id)}>
-          Xóa
-        </Button>
-      ),
-    },
-  ];
-
-  const appointmentColumns: ColumnsType<Appointment> = [
-    {
-      title: "Nhân viên",
-      render: (r) =>
-        employees.find((e) => e.id === r.employeeId)?.name,
-    },
-    {
-      title: "Dịch vụ",
-      render: (r) =>
-        services.find((s) => s.id === r.serviceId)?.name,
-    },
-    { title: "Thời gian", dataIndex: "time" },
-    {
-      title: "Trạng thái",
-      render: (r) => (
-        <Tag color={r.status === "Hủy" ? "red" : "blue"}>
-          {r.status}
-        </Tag>
-      ),
-    },
-    {
-      title: "Đánh giá",
-      render: (r) =>
-        r.status === "Hoàn thành" ? (
-          <Rate
-            value={r.rating}
-            onChange={(v) => addRating(r.id, v)}
-          />
-        ) : (
-          "Chưa hoàn thành"
-        ),
-    },
-    {
-      title: "Phản hồi",
-      render: (r) => (
-        <Input
-          placeholder="Phản hồi..."
-          value={r.feedback}
-          onChange={(e) =>
-            addFeedback(r.id, e.target.value)
-          }
-        />
-      ),
-    },
-    {
-      title: "Hành động",
-      render: (r) => (
-        <>
-          <Button onClick={() => updateStatus(r.id, "Xác nhận")}>
-            Xác nhận
-          </Button>
-          <Button onClick={() => updateStatus(r.id, "Hoàn thành")}>
-            Hoàn thành
-          </Button>
-          <Button danger onClick={() => updateStatus(r.id, "Hủy")}>
-            Hủy
-          </Button>
-        </>
-      ),
-    },
-  ];
-
-  const filteredAppointments = filterEmp
-    ? appointments.filter((a) => a.employeeId === filterEmp)
-    : appointments;
-
-  return (
-    <Layout style={{ padding: 20 }}>
-      <Content>
-        <Tabs defaultActiveKey="1">
-          <Tabs.TabPane key="1" tab="Nhân viên">
-            <Form layout="inline" onFinish={addEmployee}>
-              <Form.Item name="name" rules={[{ required: true }]}>
-                <Input placeholder="Tên" />
-              </Form.Item>
-              <Form.Item name="maxPerDay" rules={[{ required: true }]}>
-                <Input type="number" placeholder="Max/ngày" />
-              </Form.Item>
-              <Form.Item name="work" rules={[{ required: true }]}>
-                <TimePicker.RangePicker />
-              </Form.Item>
-              <Button type="primary" htmlType="submit">
-                Thêm
-              </Button>
-            </Form>
-            <Table dataSource={employees} columns={employeeColumns} rowKey="id" bordered />
-          </Tabs.TabPane>
-
-          <Tabs.TabPane key="2" tab="Dịch vụ">
-            <Form layout="inline" onFinish={addService}>
-              <Form.Item name="name" rules={[{ required: true }]}>
-                <Input placeholder="Tên" />
-              </Form.Item>
-              <Form.Item name="price">
-                <Input type="number" placeholder="Giá" />
-              </Form.Item>
-              <Form.Item name="duration">
-                <Input type="number" placeholder="Phút" />
-              </Form.Item>
-              <Button type="primary" htmlType="submit">
-                Thêm
-              </Button>
-            </Form>
-            <Table dataSource={services} columns={serviceColumns} rowKey="id" bordered />
-          </Tabs.TabPane>
-
-          <Tabs.TabPane key="3" tab="Lịch hẹn">
-            <Form layout="inline" onFinish={addAppointment}>
-              <Form.Item name="employeeId" rules={[{ required: true }]}>
-                <Select
-                  placeholder="Nhân viên"
-                  style={{ width: 150 }}
-                  options={employees.map((e) => ({
-                    label: e.name,
-                    value: e.id,
-                  }))}
-                />
-              </Form.Item>
-
-              <Form.Item name="serviceId" rules={[{ required: true }]}>
-                <Select
-                  placeholder="Dịch vụ"
-                  style={{ width: 150 }}
-                  options={services.map((s) => ({
-                    label: s.name,
-                    value: s.id,
-                  }))}
-                />
-              </Form.Item>
-
-              <Form.Item name="time" rules={[{ required: true }]}>
-                <DatePicker showTime />
-              </Form.Item>
-
-              <Button type="primary" htmlType="submit">
-                Đặt lịch
-              </Button>
-            </Form>
-
-            <Select
-              placeholder="Lọc nhân viên"
-              style={{ width: 200, margin: "10px 0" }}
-              onChange={(val) => setFilterEmp(val)}
-              allowClear
-              options={employees.map((e) => ({
-                label: e.name,
-                value: e.id,
-              }))}
-            />
-
-            <Table dataSource={filteredAppointments} columns={appointmentColumns} rowKey="id" bordered />
-          </Tabs.TabPane>
-
-          <Tabs.TabPane key="4" tab="Thống kê">
-            <h3>Tổng lịch: {appointments.length}</h3>
-            <h3>Doanh thu: {totalRevenue}</h3>
-
-            <h3>Doanh thu theo nhân viên:</h3>
-            {revenueByEmployee.map((r) => (
-              <div key={r.name}>
-                {r.name}: {r.total}
-              </div>
-            ))}
-
-            <h3>Lịch theo ngày:</h3>
-            {Object.entries(statsByDate).map(([d, c]) => (
-              <div key={d}>
-                {d}: {c} lịch
-              </div>
-            ))}
-          </Tabs.TabPane>
-        </Tabs>
-      </Content>
-    </Layout>
-  );
+</Tabs>
+</Content>
+</Layout>
+);
 };
 
 export default App;
