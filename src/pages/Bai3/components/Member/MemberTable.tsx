@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Table,
   Button,
@@ -25,6 +25,12 @@ const MemberTable: React.FC = () => {
   const [newClub, setNewClub] =
     useState<string>("");
 
+  // đồng bộ dữ liệu
+  useEffect(() => {
+    setMemberList([...members]);
+  }, [members]);
+
+  // mở modal
   const openModal = () => {
     if (selectedRowKeys.length === 0) {
       message.warning(
@@ -33,20 +39,21 @@ const MemberTable: React.FC = () => {
       return;
     }
 
+    setNewClub("");
+
     setOpen(true);
   };
 
-  const transfer = () => {
+  // chuyển CLB
+  const transferClub = () => {
     if (!newClub) {
-      message.error("Chọn CLB");
+      message.error("Chọn CLB mới");
       return;
     }
 
     const updated =
       memberList.map(m =>
-        selectedRowKeys.includes(
-          m.id
-        )
+        selectedRowKeys.includes(m.id)
           ? {
               ...m,
               club: newClub,
@@ -55,13 +62,15 @@ const MemberTable: React.FC = () => {
       );
 
     setMemberList(updated);
+
     setMembers(updated);
 
     message.success(
-      "Đã chuyển CLB"
+      "Chuyển CLB thành công"
     );
 
     setOpen(false);
+
     setSelectedRowKeys([]);
   };
 
@@ -103,13 +112,14 @@ const MemberTable: React.FC = () => {
 
       <Modal
         visible={open}
-        title="Chọn CLB mới"
-        onOk={transfer}
+        title={`Chuyển ${selectedRowKeys.length} thành viên`}
+        onOk={transferClub}
         onCancel={() => setOpen(false)}
       >
         <Select
           style={{ width: "100%" }}
-          placeholder="Chọn CLB"
+          placeholder="Chọn CLB mới"
+          value={newClub}
           onChange={value =>
             setNewClub(value)
           }
