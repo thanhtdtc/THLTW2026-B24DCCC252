@@ -75,7 +75,7 @@ export function getRoutes() {
               "locale": "en-US",
               "order": null,
               "filePath": "README.md",
-              "updatedTime": 1775619051267,
+              "updatedTime": 1775621918000,
               "slugs": [
                 {
                   "depth": 1,
@@ -163,24 +163,10 @@ export function getRoutes() {
         "exact": true
       },
       {
-        "path": "/bai1",
-        "name": "Kéo búa bao",
+        "path": "/TH7",
+        "name": "Bài thực hành 7",
         "icon": "OrderedListOutlined",
-        "component": dynamic({ loader: () => import(/* webpackChunkName: 'p__Bai1' */'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252-TH4/THLTW2026-B24DCCC252-TH4/src/pages/Bai1'), loading: LoadingComponent}),
-        "exact": true
-      },
-      {
-        "path": "/bai2",
-        "name": "Bài 2",
-        "icon": "OrderedListOutlined",
-        "component": dynamic({ loader: () => import(/* webpackChunkName: 'p__Bai2' */'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252-TH4/THLTW2026-B24DCCC252-TH4/src/pages/Bai2'), loading: LoadingComponent}),
-        "exact": true
-      },
-      {
-        "path": "/bai3",
-        "name": "Bài 3",
-        "icon": "OrderedListOutlined",
-        "component": dynamic({ loader: () => import(/* webpackChunkName: 'p__Bai3' */'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252-TH4/THLTW2026-B24DCCC252-TH4/src/pages/Bai3'), loading: LoadingComponent}),
+        "component": dynamic({ loader: () => import(/* webpackChunkName: 'p__TH7' */'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252-TH4/THLTW2026-B24DCCC252-TH4/src/pages/TH7'), loading: LoadingComponent}),
         "exact": true
       },
       {
