@@ -44,22 +44,10 @@ export default [
 		icon: 'OrderedListOutlined',
 		component: './TodoList',
 	},
-	{
-        path: '/bai1',
-        name: 'Kéo búa bao',
-        icon: 'OrderedListOutlined',
-        component: './Bai1',
-    },
-    {
-        path: '/bai2',
-        name: 'Bài 2',
-        icon: 'OrderedListOutlined',
-        component: './Bai2',
-    },
-	{   path: '/bai3',
-		name: 'Bài 3',
+	{   path: '/TH7',
+		name: 'Bài thực hành 7',
 		icon: 'OrderedListOutlined',
-		component: './Bai3',
+		component: './TH7',
 
 	},
 
