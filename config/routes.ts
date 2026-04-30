@@ -44,10 +44,10 @@ export default [
 		icon: 'OrderedListOutlined',
 		component: './TodoList',
 	},
-	{   path: '/TH7',
-		name: 'Bài thực hành 7',
+	{   path: '/TH8',
+		name: 'Bài thực hành 8',
 		icon: 'OrderedListOutlined',
-		component: './TH7',
+		component: './TH8',
 
 	},
 

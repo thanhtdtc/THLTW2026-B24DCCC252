@@ -163,10 +163,10 @@ export function getRoutes() {
         "exact": true
       },
       {
-        "path": "/TH7",
-        "name": "Bài thực hành 7",
+        "path": "/TH8",
+        "name": "Bài thực hành 8",
         "icon": "OrderedListOutlined",
-        "component": dynamic({ loader: () => import(/* webpackChunkName: 'p__TH7' */'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252-TH4/THLTW2026-B24DCCC252-TH4/src/pages/TH7'), loading: LoadingComponent}),
+        "component": dynamic({ loader: () => import(/* webpackChunkName: 'p__TH8' */'C:/Users/sytha/OneDrive/Documents/THLTW2026-B24DCCC252-TH4/THLTW2026-B24DCCC252-TH4/src/pages/TH8'), loading: LoadingComponent}),
         "exact": true
       },
       {
